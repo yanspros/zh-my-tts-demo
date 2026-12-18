@@ -1,0 +1,1345 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Malaysian Chinese (zh-MY) Automotive TTS · v3-261218 Demo</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --paper: #ffffff;
+      --ink: #18181b;
+      --muted: #52525b;
+      --line: #e4e1d8;
+      --accent: #0f766e;
+      --accent-soft: #e6f4f1;
+      --warm: #b45309;
+      --warm-soft: #fef3e2;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 36px 20px 72px; }
+    header.hero {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 32px 32px 26px;
+      box-shadow: 0 2px 12px rgba(24, 24, 27, 0.04);
+      margin-bottom: 32px;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--accent); background: var(--accent-soft);
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 14px;
+    }
+    h1 { margin: 0 0 10px; font-size: clamp(24px, 3.2vw, 34px); letter-spacing: -0.02em; line-height: 1.2; }
+    .lead { margin: 0 0 24px; color: var(--muted); font-size: 15px; max-width: 780px; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+    }
+    .kpi {
+      background: #faf9f6; border: 1px solid var(--line); border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; margin-bottom: 6px; }
+    .kpi-val { font-size: 26px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; line-height: 1.15; }
+    .kpi-val.good { color: var(--accent); }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .sec-head {
+      display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;
+      margin: 36px 0 16px;
+    }
+    .sec-head h2 { margin: 0; font-size: 21px; letter-spacing: -0.01em; }
+    .sec-head p { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; }
+    .ab-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+    }
+    .ab-card {
+      background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 18px 20px; box-shadow: 0 1px 4px rgba(24,24,27,.03);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .ab-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ab-top h3 { margin: 0; font-size: 15.5px; font-weight: 700; }
+    .ab-num { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .pill {
+      display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+      padding: 2px 8px; border-radius: 6px;
+    }
+    .pill.brand { background: #efede6; color: #3f3f46; }
+    .ab-model { font-size: 13px; font-weight: 600; color: var(--accent); }
+    .ab-desc { margin: 0; font-size: 13px; color: var(--muted); }
+    .ab-script {
+      font-size: 13px; background: #faf9f6; border-left: 3px solid var(--accent);
+      padding: 8px 12px; border-radius: 0 8px 8px 0; color: #27272a;
+    }
+    .ab-voices { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+    .ab-voice { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fcfbf9; }
+    .vhead { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; margin-bottom: 6px; }
+    .tag-ok { font-size: 11px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 999px; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .slot { padding: 6px 8px; border-radius: 8px; }
+    .slot.old { background: var(--warm-soft); }
+    .slot.new { background: var(--accent-soft); }
+    .slbl { display: block; font-size: 11px; font-weight: 600; margin-bottom: 4px; color: #3f3f46; }
+    audio { width: 100%; height: 32px; display: block; }
+
+    .toolbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+      padding: 12px 16px; margin-bottom: 16px;
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .fbtn {
+      border: 1px solid var(--line); background: #faf9f6; color: var(--ink);
+      padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer;
+      transition: all .15s ease;
+    }
+    .fbtn:hover { border-color: var(--accent); color: var(--accent); }
+    .fbtn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .search-box {
+      border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px;
+      font-size: 13px; min-width: 240px; outline: none; background: #faf9f6;
+    }
+    .search-box:focus { border-color: var(--accent); background: #fff; }
+
+    .all-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .item-card {
+      background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+      padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .ic-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ic-idx { font-size: 12px; font-weight: 700; color: var(--accent); }
+    .ic-model { font-size: 14px; font-weight: 600; }
+    .ic-script { font-size: 13px; color: var(--muted); }
+    .ic-players { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 2px; }
+    .ip { background: #faf9f6; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+    .ipl { display: block; font-size: 11.5px; font-weight: 600; color: #3f3f46; margin-bottom: 4px; }
+    footer {
+      margin-top: 48px; text-align: center; font-size: 12.5px; color: var(--muted);
+      border-top: 1px solid var(--line); padding-top: 20px;
+    }
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .ab-grid, .all-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      header.hero { padding: 22px 18px; }
+      .pair, .ic-players { grid-template-columns: 1fr; }
+      .search-box { width: 100%; min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="eyebrow">zh-MY Automotive Voice Demo · Release v3-261218</div>
+      <h1>马来西亚华语汽车口播 TTS 试听演示（v3-261218）</h1>
+      <p class="lead">
+        面向马来西亚华语汽车短视频与展厅口播场景，覆盖 5 大主流品牌、66 条高难中英混读车型与数字规格评测集。本版本重点优化了车型内部停顿连贯性、英文车型读音与本地口语习惯（「一千八」「litre」），提供 <strong>v3-F 大马女声</strong> 与 <strong>v3-M 大马男声</strong> 双音色全量试听。
+      </p>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">v3-F 大马女声 · P0+P1 全过</div>
+          <div class="kpi-val good">66/66 (100.0%)</div>
+          <div class="kpi-sub">ZEEKR 34/34 · 非 ZEEKR 32/32</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">v3-M 大马男声 · P0 准确度</div>
+          <div class="kpi-val good">65/66 (98.5%)</div>
+          <div class="kpi-sub">ZEEKR 34/34 (100%) · P1 66/66</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">连贯流畅度（无卡顿停顿）</div>
+          <div class="kpi-val good">100%</div>
+          <div class="kpi-sub">双音色 132/132 无逐词生硬断句</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">历史人工报错项修复率</div>
+          <div class="kpi-val good">100%</div>
+          <div class="kpi-sub">原版 P0 报错项（女 16 / 男 15）全部修通</div>
+        </div>
+      </div>
+    </header>
+
+    <section>
+      <div class="sec-head">
+        <div>
+          <h2>一、精选 12 组「优化前 vs 优化后」A/B 对比试听</h2>
+          <p>直观对比 <code>v3-261215</code>（优化前）与 <code>v3-261218</code>（优化后）在车型连贯度、中英切换及本地口语习惯上的改进。</p>
+        </div>
+      </div>
+      <div class="ab-grid">
+        
+        <article class="ab-card">
+          <div class="ab-top">
+            <span class="pill brand">GWM</span>
+            <span class="ab-num">#18</span>
+            <h3>WEY G9 去断层卡顿</h3>
+          </div>
+          <div class="ab-model">2026 GWM WEY G9 1.5 Hi4 PHEV</div>
+          <p class="ab-desc">消除车型词间异常停顿，连贯读出完整车名并在后半句前自然换气</p>
+          <div class="ab-script">「二零二六 GWM WEY G9 1.5 Hi4 PHEV 只跑了 80000 公里，车况很新，随时可以看车。」</div>
+          <div class="ab-voices">
+            <div class="ab-voice">
+              <div class="vhead"><strong>v3-F 大马女声</strong><span class="tag-ok">优化后 PASS</span></div>
+              <div class="pair">
+                <div class="slot old"><span class="slbl">优化前 v3-261215</span><audio controls preload="none" src="audio/v3_261215/f/018.mp3"></audio></div>
+                <div class="slot new"><span class="slbl">优化后 v3-261218</span><audio controls preload="none" src="audio/v3_261218/f/018.mp3"></audio></div>
+              </div>
+            </div>
+            <div class="ab-voice">
+              <div class="vhead"><strong>v3-M 大马男声</strong><span class="tag-ok">优化后 PASS</span></div>
+              <div class="pair">
+                <div class="slot old"><span class="slbl">优化前 v3-261215</span><audio controls preload="none" src="audio/v3_261215/m/018.mp3"></audio></div>
+                <div class="slot new"><span class="slbl">优化后 v3-261218</span><audio controls preload="none" src="audio/v3_261218/m/018.mp3"></audio></div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="ab-card">
+          <div class="ab-top">
+            <span class="pill brand">ZEEKR</span>
+            <span class="ab-num">#20</span>
+            <h3>Zeekr 009 攻克中文滑音</h3>
+          </div>
+          <div class="ab-model">2026 Zeekr 009 Ultra-Luxury</div>
+          <p class="ab-desc">精准保持英文 Zeeker 读音并丝滑衔接中文「零零九」，去双逗号生硬感</p>
+          <div class="ab-script">「二零二六 Zeekr 009 Ultra-Luxury 只跑了 80000 公里，车况很新，随时可以看车。」</div>
+          <div class="ab-voices">
+            <div class="ab-voice">
+              <div class="vhead"><strong>v3-F 大马女声</strong><span class="tag-ok">优化后 PASS</span></div>
+              <div class="pair">
+                <div class="slot old"><span class="slbl">优化前 v3-261215</span><audio controls preload="none" src="audio/v3_261215/f/020.mp3"></audio></div>
+                <div class="slot new"><span class="slbl">优化后 v3-261218</span><audio controls preload="none" src="audio/v3_261218/f/020.mp3"></audio></div>
+              </div>
+            </div>
+            <div class="ab-voice">
+              <div class="vhead"><strong>v3-M 大马男声</strong><span class="tag-ok">优化后 PASS</span></div>
+              <div class="pair">
+                <div class="slot old"><span class="slbl">优化前 v3-261215</span><audio controls preload="none" src="audio/v3_261215/m/020.mp3"></audio></div>
+                <div class="slot new"><span class="slbl">优化后 v3-261218</span><audio controls preload="none" src="audio/v3_261218/m/020.mp3"></audio></div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="ab-card">
+          <div class="ab-top">
+            <span class="pill brand">ZEEKR</span>
+            <span class="ab-num">#07</span>
+            <h3>Zeekr 7X 全英文驱动连读</h3>
+          </div>
+          <div class="ab-model">2025 ZEEKR 7X AWD Performance</div>
+          <p class="ab-desc">英文 Zeeker + 中文「七」+ all wheel drive 自然连贯无卡顿</p>
+          <div class="ab-script">「二零二五 ZEEKR 7X all wheel drive Performance，现车到店，欢迎来展厅试驾。」</div>
+          <div class="ab-voices">
+            <div class="ab-voice">
+              <div class="vhead"><strong>v3-F 大马女声</strong><span class="tag-ok">优化后 PASS</span></div>
+              <div class="pair">
+                <div class="slot old"><span class="slbl">优化前 v3-261215</span><audio controls preload="none" src="audio/v3_261215/f/007.mp3"></audio></div>
+                <div class="slot new"><span class="slbl">优化后 v3-261218</span><audio controls preload="none" src="audio/v3_261218/f/007.mp3"></audio></div>
+              </div>
+            </div>
+            <div class="ab-voice">
+              <div class="vhead"><strong>v3-M 大马男声</strong><span class="tag-ok">优化后 PASS</span></div>
+              <div class="pair">
+                <div class="slot old"><span class="slbl">优化前 v3-261215</span><audio controls preload="none" src="audio/v3_261215/m/007.mp3"></audio></div>
+                <div class="slot new"><span class="slbl">优化后 v3-261218</span><audio controls preload="none" src="audio/v3_261218/m/007.mp3"></audio></div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="ab-card">
+          <div class="ab-top">
+            <span class="pill brand">ZEEKR</span>
+            <span class="ab-num">#22</span>
+            <h3>Zeekr X + 大马「一千八」</h3>
+          </div>
+          <div class="ab-model">2026 Zeekr X Flagship AWD</div>
+          <p class="ab-desc">修正「一千八百 → 一千八」本地口语习惯，同时稳住 Zeeker 英文尾音</p>
+          <div class="ab-script">「二零二六 Zeekr X Flagship all wheel drive 月供只要 1800，首付两成就能开回家。」</div>
+          <div class="ab-voices">
+            <div class="ab-voice">
+              <div class="vhead"><strong>v3-F 大马女声</strong><span class="tag-ok">优化后 PASS</span></div>
+              <div class="pair">
+                <div class="slot old"><span class="slbl">优化前 v3-261215</span><audio controls preload="none" src="audio/v3_261215/f/022.mp3"></audio></div>
+                <div class="slot new"><span class="slbl">优化后 v3-261218</span><audio controls preload="none" src="audio/v3_261218/f/022.mp3"></audio></div>
+              </div>
+            </div>
+            <div class="ab-voice">
+              <div class="vhead"><strong>v3-M 大马男声</strong><span class="tag-ok">优化后 PASS</span></div>
+              <div class="pair">
+                <div class="slot old"><span class="slbl">优化前 v3-261215</span><audio controls preload="none" src="audio/v3_261215/m/022.mp3"></audio></div>
+                <div class="slot new"><span class="slbl">优化后 v3-261218</span><audio controls preload="none" src="audio/v3_261218/m/022.mp3"></audio></div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="ab-card">
+          <div class="ab-top">
+            <span class="pill brand">TOYOTA</span>
+            <span class="ab-num">#13</span>
+            <h3>Hilux 2.8 Rogue 丝滑连读</h3>
+          </div>
+          <div class="ab-model">2023 Hilux Double Cab 2.8 Rogue AT 4WD</div>
+          <p class="ab-desc">消除「2.8 Rogue AT four wheel drive」逐词卡顿，精准读出 Hilux</p>
+          <div class="ab-script">「二零二三 Hilux Double Cab 2.8 Rogue AT four wheel drive，现车到店，欢迎来展厅试驾。」</div>
+          <div class="ab-voices">
+            <div class="ab-voice">
+              <div class="vhead"><strong>v3-F 大马女声</strong><span class="tag-ok">优化后 PASS</span></div>
+              <div class="pair">
+                <div class="slot old"><span class="slbl">优化前 v3-261215</span><audio controls preload="none" src="audio/v3_261215/f/013.mp3"></audio></div>
+                <div class="slot new"><span class="slbl">优化后 v3-261218</span><audio controls preload="none" src="audio/v3_261218/f/013.mp3"></audio></div>
+              </div>
+            </div>
+            <div class="ab-voice">
+              <div class="vhead"><strong>v3-M 大马男声</strong><span class="tag-ok">优化后 PASS</span></div>
+              <div class="pair">
+                <div class="slot old"><span class="slbl">优化前 v3-261215</span><audio controls preload="none" src="audio/v3_261215/m/013.mp3"></audio></div>
+                <div class="slot new"><span class="slbl">优化后 v3-261218</span><audio controls preload="none" src="audio/v3_261218/m/013.mp3"></audio></div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="ab-card">
+          <div class="ab-top">
+            <span class="pill brand">TOYOTA</span>
+            <span class="ab-num">#14</span>
+            <h3>Hilux 2.4E AT 4WD 去切词</h3>
+          </div>
+          <div class="ab-model">2023 Toyota Hilux Double Cab 2.4E AT 4WD</div>
+          <p class="ab-desc">砍掉原句 4 处车型内逗号，连贯读出 Double Cab 二点四 E</p>
+          <div class="ab-script">「二零二三 Toyota Hilux Double Cab 2.4E AT four wheel drive，现车到店，欢迎来展厅试驾。」</div>
+          <div class="ab-voices">
+            <div class="ab-voice">
+              <div class="vhead"><strong>v3-F 大马女声</strong><span class="tag-ok">优化后 PASS</span></div>
+              <div class="pair">
+                <div class="slot old"><span class="slbl">优化前 v3-261215</span><audio controls preload="none" src="audio/v3_261215/f/014.mp3"></audio></div>
+                <div class="slot new"><span class="slbl">优化后 v3-261218</span><audio controls preload="none" src="audio/v3_261218/f/014.mp3"></audio></div>
+              </div>
+            </div>
+            <div class="ab-voice">
+              <div class="vhead"><strong>v3-M 大马男声</strong><span class="tag-ok">优化后 PASS</span></div>
+              <div class="pair">
+                <div class="slot old"><span class="slbl">优化前 v3-261215</span><audio controls preload="none" src="audio/v3_261215/m/014.mp3"></audio></div>
+                <div class="slot new"><span class="slbl">优化后 v3-261218</span><audio controls preload="none" src="audio/v3_261218/m/014.mp3"></audio></div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="ab-card">
+          <div class="ab-top">
+            <span class="pill brand">TOYOTA</span>
+            <span class="ab-num">#12</span>
+            <h3>Alphard 2.5 Z 尾音修复</h3>
+          </div>
+          <div class="ab-model">2024 Toyota Alphard 2.5 Z 7-Seater</div>
+          <p class="ab-desc">补齐 Alphard 清晰尾音 /d/，精准读出大马/英式字母 Z</p>
+          <div class="ab-script">「二零二四 Toyota Alphard 2.5 Z seven seater，现车到店，欢迎来展厅试驾。」</div>
+          <div class="ab-voices">
+            <div class="ab-voice">
+              <div class="vhead"><strong>v3-F 大马女声</strong><span class="tag-ok">优化后 PASS</span></div>
+              <div class="pair">
+                <div class="slot old"><span class="slbl">优化前 v3-261215</span><audio controls preload="none" src="audio/v3_261215/f/012.mp3"></audio></div>
+                <div class="slot new"><span class="slbl">优化后 v3-261218</span><audio controls preload="none" src="audio/v3_261218/f/012.mp3"></audio></div>
+              </div>
+            </div>
+            <div class="ab-voice">
+              <div class="vhead"><strong>v3-M 大马男声</strong><span class="tag-ok">优化后 PASS</span></div>
+              <div class="pair">
+                <div class="slot old"><span class="slbl">优化前 v3-261215</span><audio controls preload="none" src="audio/v3_261215/m/012.mp3"></audio></div>
+                <div class="slot new"><span class="slbl">优化后 v3-261218</span><audio controls preload="none" src="audio/v3_261218/m/012.mp3"></audio></div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="ab-card">
+          <div class="ab-top">
+            <span class="pill brand">TOYOTA</span>
+            <span class="ab-num">#46</span>
+            <h3>Fortuner 2.8 VRZ 正音</h3>
+          </div>
+          <div class="ab-model">2026 Toyota Fortuner 2.8 VRZ</div>
+          <p class="ab-desc">修正 Fortuner 发音，同时消除「搭载 一点五」数字间生硬空格停顿</p>
+          <div class="ab-script">「二零二六 Toyota Fortuner 2.8 VRZ 搭载 1.5 涡轮增压引擎，油耗只要 6.8 升。」</div>
+          <div class="ab-voices">
+            <div class="ab-voice">
+              <div class="vhead"><strong>v3-F 大马女声</strong><span class="tag-ok">优化后 PASS</span></div>
+              <div class="pair">
+                <div class="slot old"><span class="slbl">优化前 v3-261215</span><audio controls preload="none" src="audio/v3_261215/f/046.mp3"></audio></div>
+                <div class="slot new"><span class="slbl">优化后 v3-261218</span><audio controls preload="none" src="audio/v3_261218/f/046.mp3"></audio></div>
+              </div>
+            </div>
+            <div class="ab-voice">
+              <div class="vhead"><strong>v3-M 大马男声</strong><span class="tag-ok">优化后 PASS</span></div>
+              <div class="pair">
+                <div class="slot old"><span class="slbl">优化前 v3-261215</span><audio controls preload="none" src="audio/v3_261215/m/046.mp3"></audio></div>
+                <div class="slot new"><span class="slbl">优化后 v3-261218</span><audio controls preload="none" src="audio/v3_261218/m/046.mp3"></audio></div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="ab-card">
+          <div class="ab-top">
+            <span class="pill brand">PROTON</span>
+            <span class="ab-num">#42</span>
+            <h3>Proton e.MAS 7 自然气口</h3>
+          </div>
+          <div class="ab-model">2026 Proton e.MAS 7 PHEV Prime</div>
+          <p class="ab-desc">清晰读出 E mas seven 尾音 /s/，并在完整车型后补足自然换气停顿</p>
+          <div class="ab-script">「二零二六 Proton e.MAS 7 PHEV Prime 现车到店，欢迎来展厅试驾。」</div>
+          <div class="ab-voices">
+            <div class="ab-voice">
+              <div class="vhead"><strong>v3-F 大马女声</strong><span class="tag-ok">优化后 PASS</span></div>
+              <div class="pair">
+                <div class="slot old"><span class="slbl">优化前 v3-261215</span><audio controls preload="none" src="audio/v3_261215/f/042.mp3"></audio></div>
+                <div class="slot new"><span class="slbl">优化后 v3-261218</span><audio controls preload="none" src="audio/v3_261218/f/042.mp3"></audio></div>
+              </div>
+            </div>
+            <div class="ab-voice">
+              <div class="vhead"><strong>v3-M 大马男声</strong><span class="tag-ok">优化后 PASS</span></div>
+              <div class="pair">
+                <div class="slot old"><span class="slbl">优化前 v3-261215</span><audio controls preload="none" src="audio/v3_261215/m/042.mp3"></audio></div>
+                <div class="slot new"><span class="slbl">优化后 v3-261218</span><audio controls preload="none" src="audio/v3_261218/m/042.mp3"></audio></div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="ab-card">
+          <div class="ab-top">
+            <span class="pill brand">JETOUR</span>
+            <span class="ab-num">#01</span>
+            <h3>Jetour T1 1.5L → litre</h3>
+          </div>
+          <div class="ab-model">2026 Jetour T1 TGDi 2WD 1.5L</div>
+          <p class="ab-desc">修正 1.5L 按大马习惯读 litre，平滑英文 Jetour 消除生硬重音</p>
+          <div class="ab-script">「二零二六 Jetour T1 TGDi two wheel drive 1.5L，现车到店，欢迎来展厅试驾。」</div>
+          <div class="ab-voices">
+            <div class="ab-voice">
+              <div class="vhead"><strong>v3-F 大马女声</strong><span class="tag-ok">优化后 PASS</span></div>
+              <div class="pair">
+                <div class="slot old"><span class="slbl">优化前 v3-261215</span><audio controls preload="none" src="audio/v3_261215/f/001.mp3"></audio></div>
+                <div class="slot new"><span class="slbl">优化后 v3-261218</span><audio controls preload="none" src="audio/v3_261218/f/001.mp3"></audio></div>
+              </div>
+            </div>
+            <div class="ab-voice">
+              <div class="vhead"><strong>v3-M 大马男声</strong><span class="tag-ok">优化后 PASS</span></div>
+              <div class="pair">
+                <div class="slot old"><span class="slbl">优化前 v3-261215</span><audio controls preload="none" src="audio/v3_261215/m/001.mp3"></audio></div>
+                <div class="slot new"><span class="slbl">优化后 v3-261218</span><audio controls preload="none" src="audio/v3_261218/m/001.mp3"></audio></div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="ab-card">
+          <div class="ab-top">
+            <span class="pill brand">JETOUR</span>
+            <span class="ab-num">#63</span>
+            <h3>Jetour T2 i-DM 字母锁音</h3>
+          </div>
+          <div class="ab-model">2026 Jetour T2 i-DM</div>
+          <p class="ab-desc">修正 i-DM 误读为 RDM/EDM 的问题，清晰读出字母 I-D-M</p>
+          <div class="ab-script">「二零二六 Jetour T2 i-DM 只跑了 80000 公里，车况很新，随时可以看车。」</div>
+          <div class="ab-voices">
+            <div class="ab-voice">
+              <div class="vhead"><strong>v3-F 大马女声</strong><span class="tag-ok">优化后 PASS</span></div>
+              <div class="pair">
+                <div class="slot old"><span class="slbl">优化前 v3-261215</span><audio controls preload="none" src="audio/v3_261215/f/063.mp3"></audio></div>
+                <div class="slot new"><span class="slbl">优化后 v3-261218</span><audio controls preload="none" src="audio/v3_261218/f/063.mp3"></audio></div>
+              </div>
+            </div>
+            <div class="ab-voice">
+              <div class="vhead"><strong>v3-M 大马男声</strong><span class="tag-ok">口语变体</span></div>
+              <div class="pair">
+                <div class="slot old"><span class="slbl">优化前 v3-261215</span><audio controls preload="none" src="audio/v3_261215/m/063.mp3"></audio></div>
+                <div class="slot new"><span class="slbl">优化后 v3-261218</span><audio controls preload="none" src="audio/v3_261218/m/063.mp3"></audio></div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="ab-card">
+          <div class="ab-top">
+            <span class="pill brand">JETOUR</span>
+            <span class="ab-num">#33</span>
+            <h3>Jetour VT9 本地规则对齐</h3>
+          </div>
+          <div class="ab-model">2026 Jetour VT9 1.5 Comfort</div>
+          <p class="ab-desc">严格遵循本地规则读作「捷途 V T 九 一点五」，数字清晰无粘连</p>
+          <div class="ab-script">「二零二六 Jetour VT9 1.5 Comfort 是本地热卖车型，保修还有 3 年，买得放心。」</div>
+          <div class="ab-voices">
+            <div class="ab-voice">
+              <div class="vhead"><strong>v3-F 大马女声</strong><span class="tag-ok">优化后 PASS</span></div>
+              <div class="pair">
+                <div class="slot old"><span class="slbl">优化前 v3-261215</span><audio controls preload="none" src="audio/v3_261215/f/033.mp3"></audio></div>
+                <div class="slot new"><span class="slbl">优化后 v3-261218</span><audio controls preload="none" src="audio/v3_261218/f/033.mp3"></audio></div>
+              </div>
+            </div>
+            <div class="ab-voice">
+              <div class="vhead"><strong>v3-M 大马男声</strong><span class="tag-ok">优化后 PASS</span></div>
+              <div class="pair">
+                <div class="slot old"><span class="slbl">优化前 v3-261215</span><audio controls preload="none" src="audio/v3_261215/m/033.mp3"></audio></div>
+                <div class="slot new"><span class="slbl">优化后 v3-261218</span><audio controls preload="none" src="audio/v3_261218/m/033.mp3"></audio></div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <div>
+          <h2>二、全量 66 条车型评测集试听库（v3-261218）</h2>
+          <p>按品牌或关键字即时检索，点击任意播放器自动互斥播放。</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="filters"><button class="fbtn active" data-b="ALL">全部 (66)</button><button class="fbtn" data-b="ZEEKR">ZEEKR (34)</button><button class="fbtn" data-b="PROTON">PROTON (11)</button><button class="fbtn" data-b="JETOUR">JETOUR (10)</button><button class="fbtn" data-b="TOYOTA">TOYOTA (9)</button><button class="fbtn" data-b="GWM">GWM (2)</button></div>
+        <input id="searchInput" class="search-box" type="search" placeholder="搜索车型、品牌或台词（如 009 / e.MAS / Hilux）…" />
+      </div>
+      <div class="all-grid" id="allGrid">
+        
+        <div class="item-card" data-brand="JETOUR" data-search="jetour 2026 jetour t1 tgdi 2wd 1.5l 二零二六 jetour t1 tgdi two wheel drive 1.5l，现车到店，欢迎来展厅试驾。 #01">
+          <div class="ic-head">
+            <span class="ic-idx">#01</span>
+            <span class="pill brand">JETOUR</span>
+            <span class="ic-model">2026 Jetour T1 TGDi 2WD 1.5L</span>
+          </div>
+          <div class="ic-script">二零二六 Jetour T1 TGDi two wheel drive 1.5L，现车到店，欢迎来展厅试驾。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/001.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/001.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2026 zeekr 7x awd performance 二零二六 zeekr 7x all wheel drive performance，现车到店，欢迎来展厅试驾。 #02">
+          <div class="ic-head">
+            <span class="ic-idx">#02</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2026 Zeekr 7X AWD Performance</span>
+          </div>
+          <div class="ic-script">二零二六 Zeekr 7X all wheel drive Performance，现车到店，欢迎来展厅试驾。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/002.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/002.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2026 zeekr 7x rwd long range 二零二六 zeekr 7x rear wheel drive long range，现车到店，欢迎来展厅试驾。 #03">
+          <div class="ic-head">
+            <span class="ic-idx">#03</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2026 Zeekr 7X RWD Long Range</span>
+          </div>
+          <div class="ic-script">二零二六 Zeekr 7X rear wheel drive Long Range，现车到店，欢迎来展厅试驾。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/003.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/003.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2026 zeekr 7x rwd standard 二零二六 zeekr 7x rear wheel drive standard，现车到店，欢迎来展厅试驾。 #04">
+          <div class="ic-head">
+            <span class="ic-idx">#04</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2026 Zeekr 7X RWD Standard</span>
+          </div>
+          <div class="ic-script">二零二六 Zeekr 7X rear wheel drive Standard，现车到店，欢迎来展厅试驾。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/004.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/004.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2026 zeekr x flagship awd 二零二六 zeekr x flagship all wheel drive，现车到店，欢迎来展厅试驾。 #05">
+          <div class="ic-head">
+            <span class="ic-idx">#05</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2026 Zeekr X Flagship AWD</span>
+          </div>
+          <div class="ic-script">二零二六 Zeekr X Flagship all wheel drive，现车到店，欢迎来展厅试驾。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/005.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/005.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2026 zeekr x premium rwd 二零二六 zeekr x premium rear wheel drive，现车到店，欢迎来展厅试驾。 #06">
+          <div class="ic-head">
+            <span class="ic-idx">#06</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2026 Zeekr X Premium RWD</span>
+          </div>
+          <div class="ic-script">二零二六 Zeekr X Premium rear wheel drive，现车到店，欢迎来展厅试驾。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/006.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/006.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2025 zeekr 7x awd performance 二零二五 zeekr 7x all wheel drive performance，现车到店，欢迎来展厅试驾。 #07">
+          <div class="ic-head">
+            <span class="ic-idx">#07</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2025 ZEEKR 7X AWD Performance</span>
+          </div>
+          <div class="ic-script">二零二五 ZEEKR 7X all wheel drive Performance，现车到店，欢迎来展厅试驾。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/007.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/007.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2025 zeekr 7x rwd longrange 二零二五 zeekr 7x rear wheel drive longrange，现车到店，欢迎来展厅试驾。 #08">
+          <div class="ic-head">
+            <span class="ic-idx">#08</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2025 ZEEKR 7X RWD LongRange</span>
+          </div>
+          <div class="ic-script">二零二五 ZEEKR 7X rear wheel drive LongRange，现车到店，欢迎来展厅试驾。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/008.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/008.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2025 zeekr 7x rwd standard 二零二五 zeekr 7x rear wheel drive standard，现车到店，欢迎来展厅试驾。 #09">
+          <div class="ic-head">
+            <span class="ic-idx">#09</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2025 ZEEKR 7X RWD Standard</span>
+          </div>
+          <div class="ic-script">二零二五 ZEEKR 7X rear wheel drive Standard，现车到店，欢迎来展厅试驾。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/009.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/009.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2024 zeekr x flagship awd 二零二四 zeekr x flagship all wheel drive，现车到店，欢迎来展厅试驾。 #10">
+          <div class="ic-head">
+            <span class="ic-idx">#10</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2024 ZEEKR X Flagship AWD</span>
+          </div>
+          <div class="ic-script">二零二四 ZEEKR X Flagship all wheel drive，现车到店，欢迎来展厅试驾。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/010.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/010.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2024 zeekr x premium rwd 二零二四 zeekr x premium rear wheel drive，现车到店，欢迎来展厅试驾。 #11">
+          <div class="ic-head">
+            <span class="ic-idx">#11</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2024 ZEEKR X Premium RWD</span>
+          </div>
+          <div class="ic-script">二零二四 ZEEKR X Premium rear wheel drive，现车到店，欢迎来展厅试驾。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/011.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/011.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="TOYOTA" data-search="toyota 2024 toyota alphard 2.5 z 7-seater 二零二四 toyota alphard 2.5 z seven seater，现车到店，欢迎来展厅试驾。 #12">
+          <div class="ic-head">
+            <span class="ic-idx">#12</span>
+            <span class="pill brand">TOYOTA</span>
+            <span class="ic-model">2024 Toyota Alphard 2.5 Z 7-Seater</span>
+          </div>
+          <div class="ic-script">二零二四 Toyota Alphard 2.5 Z seven seater，现车到店，欢迎来展厅试驾。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/012.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/012.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="TOYOTA" data-search="toyota 2023 hilux double cab 2.8 rogue at 4wd 二零二三 hilux double cab 2.8 rogue at four wheel drive，现车到店，欢迎来展厅试驾。 #13">
+          <div class="ic-head">
+            <span class="ic-idx">#13</span>
+            <span class="pill brand">TOYOTA</span>
+            <span class="ic-model">2023 Hilux Double Cab 2.8 Rogue AT 4WD</span>
+          </div>
+          <div class="ic-script">二零二三 Hilux Double Cab 2.8 Rogue AT four wheel drive，现车到店，欢迎来展厅试驾。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/013.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/013.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="TOYOTA" data-search="toyota 2023 toyota hilux double cab 2.4e at 4wd 二零二三 toyota hilux double cab 2.4e at four wheel drive，现车到店，欢迎来展厅试驾。 #14">
+          <div class="ic-head">
+            <span class="ic-idx">#14</span>
+            <span class="pill brand">TOYOTA</span>
+            <span class="ic-model">2023 Toyota Hilux Double Cab 2.4E AT 4WD</span>
+          </div>
+          <div class="ic-script">二零二三 Toyota Hilux Double Cab 2.4E AT four wheel drive，现车到店，欢迎来展厅试驾。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/014.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/014.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="TOYOTA" data-search="toyota 2023 toyota hilux double cab 2.4e mt 4wd 二零二三 toyota hilux double cab 2.4e mt four wheel drive，现车到店，欢迎来展厅试驾。 #15">
+          <div class="ic-head">
+            <span class="ic-idx">#15</span>
+            <span class="pill brand">TOYOTA</span>
+            <span class="ic-model">2023 Toyota Hilux Double Cab 2.4E MT 4WD</span>
+          </div>
+          <div class="ic-script">二零二三 Toyota Hilux Double Cab 2.4E MT four wheel drive，现车到店，欢迎来展厅试驾。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/015.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/015.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="TOYOTA" data-search="toyota 2023 toyota hilux double cab 2.4v at 4wd 二零二三 toyota hilux double cab 2.4v at four wheel drive，现车到店，欢迎来展厅试驾。 #16">
+          <div class="ic-head">
+            <span class="ic-idx">#16</span>
+            <span class="pill brand">TOYOTA</span>
+            <span class="ic-model">2023 Toyota Hilux Double Cab 2.4V AT 4WD</span>
+          </div>
+          <div class="ic-script">二零二三 Toyota Hilux Double Cab 2.4V AT four wheel drive，现车到店，欢迎来展厅试驾。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/016.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/016.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="TOYOTA" data-search="toyota 2023 toyota hilux single cab 2.4 mt 4wd 二零二三 toyota hilux single cab 2.4 mt four wheel drive，现车到店，欢迎来展厅试驾。 #17">
+          <div class="ic-head">
+            <span class="ic-idx">#17</span>
+            <span class="pill brand">TOYOTA</span>
+            <span class="ic-model">2023 Toyota Hilux Single Cab 2.4 MT 4WD</span>
+          </div>
+          <div class="ic-script">二零二三 Toyota Hilux Single Cab 2.4 MT four wheel drive，现车到店，欢迎来展厅试驾。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/017.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/017.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="GWM" data-search="gwm 2026 gwm wey g9 1.5 hi4 phev 二零二六 gwm wey g9 1.5 hi4 phev 只跑了 80000 公里，车况很新，随时可以看车。 #18">
+          <div class="ic-head">
+            <span class="ic-idx">#18</span>
+            <span class="pill brand">GWM</span>
+            <span class="ic-model">2026 GWM WEY G9 1.5 Hi4 PHEV</span>
+          </div>
+          <div class="ic-script">二零二六 GWM WEY G9 1.5 Hi4 PHEV 只跑了 80000 公里，车况很新，随时可以看车。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/018.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/018.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2026 zeekr 009 executive 二零二六 zeekr 009 executive 只跑了 80000 公里，车况很新，随时可以看车。 #19">
+          <div class="ic-head">
+            <span class="ic-idx">#19</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2026 Zeekr 009 Executive</span>
+          </div>
+          <div class="ic-script">二零二六 Zeekr 009 Executive 只跑了 80000 公里，车况很新，随时可以看车。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/019.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/019.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2026 zeekr 009 ultra-luxury 二零二六 zeekr 009 ultra-luxury 只跑了 80000 公里，车况很新，随时可以看车。 #20">
+          <div class="ic-head">
+            <span class="ic-idx">#20</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2026 Zeekr 009 Ultra-Luxury</span>
+          </div>
+          <div class="ic-script">二零二六 Zeekr 009 Ultra-Luxury 只跑了 80000 公里，车况很新，随时可以看车。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/020.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/020.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2026 zeekr 7x awd performance 二零二六 zeekr 7x all wheel drive performance 空间大、配置齐全，一家五口周末出游够用。 #21">
+          <div class="ic-head">
+            <span class="ic-idx">#21</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2026 Zeekr 7X AWD Performance</span>
+          </div>
+          <div class="ic-script">二零二六 Zeekr 7X all wheel drive Performance 空间大、配置齐全，一家五口周末出游够用。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/021.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/021.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2026 zeekr x flagship awd 二零二六 zeekr x flagship all wheel drive 月供只要 1800，首付两成就能开回家。 #22">
+          <div class="ic-head">
+            <span class="ic-idx">#22</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2026 Zeekr X Flagship AWD</span>
+          </div>
+          <div class="ic-script">二零二六 Zeekr X Flagship all wheel drive 月供只要 1800，首付两成就能开回家。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/022.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/022.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2026 zeekr x premium rwd 二零二六 zeekr x premium rear wheel drive 只跑了 80000 公里，车况很新，随时可以看车。 #23">
+          <div class="ic-head">
+            <span class="ic-idx">#23</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2026 Zeekr X Premium RWD</span>
+          </div>
+          <div class="ic-script">二零二六 Zeekr X Premium rear wheel drive 只跑了 80000 公里，车况很新，随时可以看车。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/023.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/023.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2025 zeekr 009 executive 二零二五 zeekr 009 executive 现车到店，欢迎来展厅试驾。 #24">
+          <div class="ic-head">
+            <span class="ic-idx">#24</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2025 ZEEKR 009 Executive</span>
+          </div>
+          <div class="ic-script">二零二五 ZEEKR 009 Executive 现车到店，欢迎来展厅试驾。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/024.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/024.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2025 zeekr 7x awd performance 二零二五 zeekr 7x all wheel drive performance 是本地热卖车型，保修还有 3 年，买得放心。 #25">
+          <div class="ic-head">
+            <span class="ic-idx">#25</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2025 ZEEKR 7X AWD Performance</span>
+          </div>
+          <div class="ic-script">二零二五 ZEEKR 7X all wheel drive Performance 是本地热卖车型，保修还有 3 年，买得放心。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/025.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/025.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2025 zeekr 009 ultra-luxury 二零二五 zeekr 009 ultra-luxury 搭载 1.5 涡轮增压引擎，油耗只要 6.8 升。 #26">
+          <div class="ic-head">
+            <span class="ic-idx">#26</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2025 Zeekr 009 Ultra-Luxury</span>
+          </div>
+          <div class="ic-script">二零二五 Zeekr 009 Ultra-Luxury 搭载 1.5 涡轮增压引擎，油耗只要 6.8 升。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/026.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/026.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2025 zeekr x premium 二零二五 zeekr x premium 月供只要 1800，首付两成就能开回家。 #27">
+          <div class="ic-head">
+            <span class="ic-idx">#27</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2025 Zeekr X Premium</span>
+          </div>
+          <div class="ic-script">二零二五 Zeekr X Premium 月供只要 1800，首付两成就能开回家。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/027.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/027.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2024 zeekr 009 ultra luxury 二零二四 zeekr 009 ultra luxury 月供只要 1800，首付两成就能开回家。 #28">
+          <div class="ic-head">
+            <span class="ic-idx">#28</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2024 ZEEKR 009 Ultra Luxury</span>
+          </div>
+          <div class="ic-script">二零二四 ZEEKR 009 Ultra Luxury 月供只要 1800，首付两成就能开回家。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/028.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/028.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2024 zeekr x flagship awd 二零二四 zeekr x flagship all wheel drive 是本地热卖车型，保修还有 3 年，买得放心。 #29">
+          <div class="ic-head">
+            <span class="ic-idx">#29</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2024 ZEEKR X Flagship AWD</span>
+          </div>
+          <div class="ic-script">二零二四 ZEEKR X Flagship all wheel drive 是本地热卖车型，保修还有 3 年，买得放心。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/029.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/029.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2024 zeekr x premium rwd 二零二四 zeekr x premium rear wheel drive 搭载 1.5 涡轮增压引擎，油耗只要 6.8 升。 #30">
+          <div class="ic-head">
+            <span class="ic-idx">#30</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2024 ZEEKR X Premium RWD</span>
+          </div>
+          <div class="ic-script">二零二四 ZEEKR X Premium rear wheel drive 搭载 1.5 涡轮增压引擎，油耗只要 6.8 升。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/030.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/030.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2024 zeekr x premium 二零二四 zeekr x premium 只跑了 80000 公里，车况很新，随时可以看车。 #31">
+          <div class="ic-head">
+            <span class="ic-idx">#31</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2024 Zeekr X Premium</span>
+          </div>
+          <div class="ic-script">二零二四 Zeekr X Premium 只跑了 80000 公里，车况很新，随时可以看车。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/031.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/031.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="JETOUR" data-search="jetour 2026 jetour vt9 1.5 prime 二零二六 jetour vt9 1.5 prime 现车到店，欢迎来展厅试驾。 #32">
+          <div class="ic-head">
+            <span class="ic-idx">#32</span>
+            <span class="pill brand">JETOUR</span>
+            <span class="ic-model">2026 Jetour VT9 1.5 Prime</span>
+          </div>
+          <div class="ic-script">二零二六 Jetour VT9 1.5 Prime 现车到店，欢迎来展厅试驾。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/032.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/032.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="JETOUR" data-search="jetour 2026 jetour vt9 1.5 comfort 二零二六 jetour vt9 1.5 comfort 是本地热卖车型，保修还有 3 年，买得放心。 #33">
+          <div class="ic-head">
+            <span class="ic-idx">#33</span>
+            <span class="pill brand">JETOUR</span>
+            <span class="ic-model">2026 Jetour VT9 1.5 Comfort</span>
+          </div>
+          <div class="ic-script">二零二六 Jetour VT9 1.5 Comfort 是本地热卖车型，保修还有 3 年，买得放心。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/033.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/033.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="GWM" data-search="gwm 2026 ora good cat gt 二零二六 ora good cat gt 月供只要 1800，首付两成就能开回家。 #34">
+          <div class="ic-head">
+            <span class="ic-idx">#34</span>
+            <span class="pill brand">GWM</span>
+            <span class="ic-model">2026 ORA GOOD CAT GT</span>
+          </div>
+          <div class="ic-script">二零二六 ORA GOOD CAT GT 月供只要 1800，首付两成就能开回家。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/034.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/034.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="JETOUR" data-search="jetour 2026 jetour dashing 1.5 prime 二零二六 jetour dashing 1.5 prime 是本地热卖车型，保修还有 3 年，买得放心。 #35">
+          <div class="ic-head">
+            <span class="ic-idx">#35</span>
+            <span class="pill brand">JETOUR</span>
+            <span class="ic-model">2026 Jetour DASHING 1.5 Prime</span>
+          </div>
+          <div class="ic-script">二零二六 Jetour DASHING 1.5 Prime 是本地热卖车型，保修还有 3 年，买得放心。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/035.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/035.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="JETOUR" data-search="jetour 2026 jetour t1 tgdi 2wd 1.5l 二零二六 jetour t1 tgdi two wheel drive 1.5l 是本地热卖车型，保修还有 3 年，买得放心。 #36">
+          <div class="ic-head">
+            <span class="ic-idx">#36</span>
+            <span class="pill brand">JETOUR</span>
+            <span class="ic-model">2026 Jetour T1 TGDi 2WD 1.5L</span>
+          </div>
+          <div class="ic-script">二零二六 Jetour T1 TGDi two wheel drive 1.5L 是本地热卖车型，保修还有 3 年，买得放心。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/036.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/036.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="JETOUR" data-search="jetour 2026 jetour t1 tgdi xwd 2.0l 二零二六 jetour t1 tgdi xwd 2.0l 是本地热卖车型，保修还有 3 年，买得放心。 #37">
+          <div class="ic-head">
+            <span class="ic-idx">#37</span>
+            <span class="pill brand">JETOUR</span>
+            <span class="ic-model">2026 Jetour T1 TGDi XWD 2.0L</span>
+          </div>
+          <div class="ic-script">二零二六 Jetour T1 TGDi XWD 2.0L 是本地热卖车型，保修还有 3 年，买得放心。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/037.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/037.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="PROTON" data-search="proton 2026 proton e.mas 5 premium 二零二六 proton e.mas 5 premium 空间大、配置齐全，一家五口周末出游够用。 #38">
+          <div class="ic-head">
+            <span class="ic-idx">#38</span>
+            <span class="pill brand">PROTON</span>
+            <span class="ic-model">2026 Proton e.MAS 5 Premium</span>
+          </div>
+          <div class="ic-script">二零二六 Proton e.MAS 5 Premium 空间大、配置齐全，一家五口周末出游够用。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/038.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/038.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="PROTON" data-search="proton 2026 proton e.mas 5 prime 二零二六 proton e.mas 5 prime 现车到店，欢迎来展厅试驾。 #39">
+          <div class="ic-head">
+            <span class="ic-idx">#39</span>
+            <span class="pill brand">PROTON</span>
+            <span class="ic-model">2026 Proton e.MAS 5 Prime</span>
+          </div>
+          <div class="ic-script">二零二六 Proton e.MAS 5 Prime 现车到店，欢迎来展厅试驾。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/039.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/039.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="PROTON" data-search="proton 2026 proton e.mas 7 phev premium 二零二六 proton e.mas 7 phev premium 空间大、配置齐全，一家五口周末出游够用。 #40">
+          <div class="ic-head">
+            <span class="ic-idx">#40</span>
+            <span class="pill brand">PROTON</span>
+            <span class="ic-model">2026 Proton e.MAS 7 PHEV Premium</span>
+          </div>
+          <div class="ic-script">二零二六 Proton e.MAS 7 PHEV Premium 空间大、配置齐全，一家五口周末出游够用。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/040.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/040.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="PROTON" data-search="proton 2026 proton e.mas 7 phev premium + 二零二六 proton e.mas 7 phev premium + 只跑了 80000 公里，车况很新，随时可以看车。 #41">
+          <div class="ic-head">
+            <span class="ic-idx">#41</span>
+            <span class="pill brand">PROTON</span>
+            <span class="ic-model">2026 Proton e.MAS 7 PHEV Premium +</span>
+          </div>
+          <div class="ic-script">二零二六 Proton e.MAS 7 PHEV Premium + 只跑了 80000 公里，车况很新，随时可以看车。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/041.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/041.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="PROTON" data-search="proton 2026 proton e.mas 7 phev prime 二零二六 proton e.mas 7 phev prime 现车到店，欢迎来展厅试驾。 #42">
+          <div class="ic-head">
+            <span class="ic-idx">#42</span>
+            <span class="pill brand">PROTON</span>
+            <span class="ic-model">2026 Proton e.MAS 7 PHEV Prime</span>
+          </div>
+          <div class="ic-script">二零二六 Proton e.MAS 7 PHEV Prime 现车到店，欢迎来展厅试驾。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/042.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/042.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="PROTON" data-search="proton 2026 proton e.mas 7 premium 二零二六 proton e.mas 7 premium 只跑了 80000 公里，车况很新，随时可以看车。 #43">
+          <div class="ic-head">
+            <span class="ic-idx">#43</span>
+            <span class="pill brand">PROTON</span>
+            <span class="ic-model">2026 Proton e.MAS 7 Premium</span>
+          </div>
+          <div class="ic-script">二零二六 Proton e.MAS 7 Premium 只跑了 80000 公里，车况很新，随时可以看车。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/043.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/043.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="PROTON" data-search="proton 2026 proton e.mas 7 premium plus 二零二六 proton e.mas 7 premium plus 空间大、配置齐全，一家五口周末出游够用。 #44">
+          <div class="ic-head">
+            <span class="ic-idx">#44</span>
+            <span class="pill brand">PROTON</span>
+            <span class="ic-model">2026 Proton e.MAS 7 Premium Plus</span>
+          </div>
+          <div class="ic-script">二零二六 Proton e.MAS 7 Premium Plus 空间大、配置齐全，一家五口周末出游够用。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/044.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/044.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="PROTON" data-search="proton 2026 proton e.mas 7 prime 二零二六 proton e.mas 7 prime 只跑了 80000 公里，车况很新，随时可以看车。 #45">
+          <div class="ic-head">
+            <span class="ic-idx">#45</span>
+            <span class="pill brand">PROTON</span>
+            <span class="ic-model">2026 Proton e.MAS 7 Prime</span>
+          </div>
+          <div class="ic-script">二零二六 Proton e.MAS 7 Prime 只跑了 80000 公里，车况很新，随时可以看车。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/045.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/045.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="TOYOTA" data-search="toyota 2026 toyota fortuner 2.8 vrz 二零二六 toyota fortuner 2.8 vrz 搭载 1.5 涡轮增压引擎，油耗只要 6.8 升。 #46">
+          <div class="ic-head">
+            <span class="ic-idx">#46</span>
+            <span class="pill brand">TOYOTA</span>
+            <span class="ic-model">2026 Toyota Fortuner 2.8 VRZ</span>
+          </div>
+          <div class="ic-script">二零二六 Toyota Fortuner 2.8 VRZ 搭载 1.5 涡轮增压引擎，油耗只要 6.8 升。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/046.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/046.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="TOYOTA" data-search="toyota 2026 toyota hilux 2.4 v dual cab 二零二六 toyota hilux 2.4 v dual cab 空间大、配置齐全，一家五口周末出游够用。 #47">
+          <div class="ic-head">
+            <span class="ic-idx">#47</span>
+            <span class="pill brand">TOYOTA</span>
+            <span class="ic-model">2026 Toyota Hilux 2.4 V Dual Cab</span>
+          </div>
+          <div class="ic-script">二零二六 Toyota Hilux 2.4 V Dual Cab 空间大、配置齐全，一家五口周末出游够用。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/047.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/047.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="TOYOTA" data-search="toyota 2026 toyota hilux bev 二零二六 toyota hilux bev 搭载 1.5 涡轮增压引擎，油耗只要 6.8 升。 #48">
+          <div class="ic-head">
+            <span class="ic-idx">#48</span>
+            <span class="pill brand">TOYOTA</span>
+            <span class="ic-model">2026 Toyota Hilux Bev</span>
+          </div>
+          <div class="ic-script">二零二六 Toyota Hilux Bev 搭载 1.5 涡轮增压引擎，油耗只要 6.8 升。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/048.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/048.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2026 zeekr 009 luxury 二零二六 zeekr 009 luxury 空间大、配置齐全，一家五口周末出游够用。 #49">
+          <div class="ic-head">
+            <span class="ic-idx">#49</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2026 Zeekr 009 Luxury</span>
+          </div>
+          <div class="ic-script">二零二六 Zeekr 009 Luxury 空间大、配置齐全，一家五口周末出游够用。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/049.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/049.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2026 zeekr 7x rwd long range 二零二六 zeekr 7x rear wheel drive long range 月供只要 1800，首付两成就能开回家。 #50">
+          <div class="ic-head">
+            <span class="ic-idx">#50</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2026 Zeekr 7X RWD Long Range</span>
+          </div>
+          <div class="ic-script">二零二六 Zeekr 7X rear wheel drive Long Range 月供只要 1800，首付两成就能开回家。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/050.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/050.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2026 zeekr 7x rwd standard 二零二六 zeekr 7x rear wheel drive standard 是本地热卖车型，保修还有 3 年，买得放心。 #51">
+          <div class="ic-head">
+            <span class="ic-idx">#51</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2026 Zeekr 7X RWD Standard</span>
+          </div>
+          <div class="ic-script">二零二六 Zeekr 7X rear wheel drive Standard 是本地热卖车型，保修还有 3 年，买得放心。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/051.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/051.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2026 zeekr 7x long range 二零二六 zeekr 7x long range 月供只要 1800，首付两成就能开回家。 #52">
+          <div class="ic-head">
+            <span class="ic-idx">#52</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2026 Zeekr 7x Long Range</span>
+          </div>
+          <div class="ic-script">二零二六 Zeekr 7x Long Range 月供只要 1800，首付两成就能开回家。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/052.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/052.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2025 zeekr 7x rwd longrange 二零二五 zeekr 7x rear wheel drive longrange 搭载 1.5 涡轮增压引擎，油耗只要 6.8 升。 #53">
+          <div class="ic-head">
+            <span class="ic-idx">#53</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2025 ZEEKR 7X RWD LongRange</span>
+          </div>
+          <div class="ic-script">二零二五 ZEEKR 7X rear wheel drive LongRange 搭载 1.5 涡轮增压引擎，油耗只要 6.8 升。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/053.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/053.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2025 zeekr 7x rwd standard 二零二五 zeekr 7x rear wheel drive standard 空间大、配置齐全，一家五口周末出游够用。 #54">
+          <div class="ic-head">
+            <span class="ic-idx">#54</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2025 ZEEKR 7X RWD Standard</span>
+          </div>
+          <div class="ic-script">二零二五 ZEEKR 7X rear wheel drive Standard 空间大、配置齐全，一家五口周末出游够用。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/054.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/054.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2025 zeekr 7x long range 二零二五 zeekr 7x long range 月供只要 1800，首付两成就能开回家。 #55">
+          <div class="ic-head">
+            <span class="ic-idx">#55</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2025 Zeekr 7x Long Range</span>
+          </div>
+          <div class="ic-script">二零二五 Zeekr 7x Long Range 月供只要 1800，首付两成就能开回家。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/055.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/055.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2025 zeekr x flagship 二零二五 zeekr x flagship 现车到店，欢迎来展厅试驾。 #56">
+          <div class="ic-head">
+            <span class="ic-idx">#56</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2025 Zeekr X Flagship</span>
+          </div>
+          <div class="ic-script">二零二五 Zeekr X Flagship 现车到店，欢迎来展厅试驾。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/056.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/056.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2024 zeekr 009 luxury 二零二四 zeekr 009 luxury 搭载 1.5 涡轮增压引擎，油耗只要 6.8 升。 #57">
+          <div class="ic-head">
+            <span class="ic-idx">#57</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2024 ZEEKR 009 Luxury</span>
+          </div>
+          <div class="ic-script">二零二四 ZEEKR 009 Luxury 搭载 1.5 涡轮增压引擎，油耗只要 6.8 升。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/057.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/057.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2024 zeekr x flagship 二零二四 zeekr x flagship 月供只要 1800，首付两成就能开回家。 #58">
+          <div class="ic-head">
+            <span class="ic-idx">#58</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2024 Zeekr X Flagship</span>
+          </div>
+          <div class="ic-script">二零二四 Zeekr X Flagship 月供只要 1800，首付两成就能开回家。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/058.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/058.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="JETOUR" data-search="jetour 2026 jetour dashing 1.5 comfort 二零二六 jetour dashing 1.5 comfort 月供只要 1800，首付两成就能开回家。 #59">
+          <div class="ic-head">
+            <span class="ic-idx">#59</span>
+            <span class="pill brand">JETOUR</span>
+            <span class="ic-model">2026 Jetour DASHING 1.5 Comfort</span>
+          </div>
+          <div class="ic-script">二零二六 Jetour DASHING 1.5 Comfort 月供只要 1800，首付两成就能开回家。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/059.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/059.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="ZEEKR" data-search="zeekr 2025 zeekr 009 luxury 二零二五 zeekr 009 luxury 现车到店，欢迎来展厅试驾。 #60">
+          <div class="ic-head">
+            <span class="ic-idx">#60</span>
+            <span class="pill brand">ZEEKR</span>
+            <span class="ic-model">2025 Zeekr 009 Luxury</span>
+          </div>
+          <div class="ic-script">二零二五 Zeekr 009 Luxury 现车到店，欢迎来展厅试驾。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/060.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/060.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="JETOUR" data-search="jetour 2026 dashing dark warrior 二零二六 dashing dark warrior 只跑了 80000 公里，车况很新，随时可以看车。 #61">
+          <div class="ic-head">
+            <span class="ic-idx">#61</span>
+            <span class="pill brand">JETOUR</span>
+            <span class="ic-model">2026 Dashing Dark Warrior</span>
+          </div>
+          <div class="ic-script">二零二六 Dashing Dark Warrior 只跑了 80000 公里，车况很新，随时可以看车。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/061.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/061.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="JETOUR" data-search="jetour 2026 jetour t2 2.0 二零二六 jetour t2 2.0 搭载 1.5 涡轮增压引擎，油耗只要 6.8 升。 #62">
+          <div class="ic-head">
+            <span class="ic-idx">#62</span>
+            <span class="pill brand">JETOUR</span>
+            <span class="ic-model">2026 Jetour T2 2.0</span>
+          </div>
+          <div class="ic-script">二零二六 Jetour T2 2.0 搭载 1.5 涡轮增压引擎，油耗只要 6.8 升。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/062.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/062.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="JETOUR" data-search="jetour 2026 jetour t2 i-dm 二零二六 jetour t2 i-dm 只跑了 80000 公里，车况很新，随时可以看车。 #63">
+          <div class="ic-head">
+            <span class="ic-idx">#63</span>
+            <span class="pill brand">JETOUR</span>
+            <span class="ic-model">2026 Jetour T2 i-DM</span>
+          </div>
+          <div class="ic-script">二零二六 Jetour T2 i-DM 只跑了 80000 公里，车况很新，随时可以看车。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/063.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/063.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="PROTON" data-search="proton 2025 proton e.mas 5 premium 二零二五 proton e.mas 5 premium 月供只要 1800，首付两成就能开回家。 #64">
+          <div class="ic-head">
+            <span class="ic-idx">#64</span>
+            <span class="pill brand">PROTON</span>
+            <span class="ic-model">2025 Proton e.MAS 5 Premium</span>
+          </div>
+          <div class="ic-script">二零二五 Proton e.MAS 5 Premium 月供只要 1800，首付两成就能开回家。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/064.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/064.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="PROTON" data-search="proton 2025 proton e.mas 5 prime 二零二五 proton e.mas 5 prime 搭载 1.5 涡轮增压引擎，油耗只要 6.8 升。 #65">
+          <div class="ic-head">
+            <span class="ic-idx">#65</span>
+            <span class="pill brand">PROTON</span>
+            <span class="ic-model">2025 Proton e.MAS 5 Prime</span>
+          </div>
+          <div class="ic-script">二零二五 Proton e.MAS 5 Prime 搭载 1.5 涡轮增压引擎，油耗只要 6.8 升。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/065.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/065.mp3"></audio></div>
+          </div>
+        </div>
+        <div class="item-card" data-brand="PROTON" data-search="proton 2024 proton e.mas 7 prime 二零二四 proton e.mas 7 prime 月供只要 1800，首付两成就能开回家。 #66">
+          <div class="ic-head">
+            <span class="ic-idx">#66</span>
+            <span class="pill brand">PROTON</span>
+            <span class="ic-model">2024 Proton e.MAS 7 Prime</span>
+          </div>
+          <div class="ic-script">二零二四 Proton e.MAS 7 Prime 月供只要 1800，首付两成就能开回家。</div>
+          <div class="ic-players">
+            <div class="ip"><span class="ipl">v3-F 女声</span><audio controls preload="none" src="audio/v3_261218/f/066.mp3"></audio></div>
+            <div class="ip"><span class="ipl">v3-M 男声</span><audio controls preload="none" src="audio/v3_261218/m/066.mp3"></audio></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Malaysian Chinese (zh-MY) Automotive TTS Showcase · Version v3-261218 · 66 Evaluation Cases × 2 Voices
+    </footer>
+  </div>
+
+  <script>
+    // Single-audio mutex across the whole page
+    document.addEventListener('play', (e) => {
+      if (e.target.tagName === 'AUDIO') {
+        document.querySelectorAll('audio').forEach((a) => {
+          if (a !== e.target) a.pause();
+        });
+      }
+    }, true);
+
+    let activeBrand = 'ALL';
+    const cards = Array.from(document.querySelectorAll('.item-card'));
+    const searchInput = document.getElementById('searchInput');
+
+    function applyFilter() {
+      const q = (searchInput.value || '').trim().toLowerCase();
+      cards.forEach((c) => {
+        const okBrand = activeBrand === 'ALL' || c.dataset.brand === activeBrand;
+        const okQuery = !q || (c.dataset.search || '').includes(q);
+        c.style.display = (okBrand && okQuery) ? '' : 'none';
+      });
+    }
+
+    document.querySelectorAll('.fbtn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.fbtn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeBrand = btn.dataset.b;
+        applyFilter();
+      });
+    });
+    searchInput.addEventListener('input', applyFilter);
+  </script>
+</body>
+</html>
