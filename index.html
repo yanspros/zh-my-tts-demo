@@ -54,6 +54,83 @@
     .kpi-val { font-size: 26px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; line-height: 1.15; }
     .kpi-val.good { color: var(--accent); }
     .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .eval-box {
+      margin-top: 22px;
+      background: #faf9f6;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 20px 14px;
+    }
+    .eval-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin-bottom: 12px;
+    }
+    .eval-head h2 { margin: 0; font-size: 16.5px; letter-spacing: -0.01em; color: var(--ink); }
+    .src-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(15, 118, 110, 0.22);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.eval-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--paper);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 13.5px;
+      font-variant-numeric: tabular-nums;
+      min-width: 640px;
+    }
+    table.eval-tbl th {
+      background: #e6f4f1;
+      color: #134e4a;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      padding: 11px 10px;
+      border-bottom: 1.5px solid #99d5ca;
+      line-height: 1.35;
+    }
+    table.eval-tbl th:first-child { text-align: left; padding-left: 14px; }
+    table.eval-tbl td {
+      padding: 10px 10px;
+      text-align: center;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+    }
+    table.eval-tbl td:first-child { text-align: left; padding-left: 14px; font-weight: 600; }
+    table.eval-tbl tbody tr:last-child td { border-bottom: none; }
+    table.eval-tbl tr.row-new td { background: #f0f9f7; }
+    table.eval-tbl tr.row-new td:first-child { color: #0f766e; }
+    table.eval-tbl tr.row-pending td { color: #71717a; font-style: normal; background: #fcfbf9; }
+    .delta {
+      display: inline-block;
+      margin-left: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #0f766e;
+      background: #dcf2ee;
+      padding: 1px 6px;
+      border-radius: 999px;
+      vertical-align: middle;
+    }
+    .eval-note {
+      margin: 10px 2px 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
     .sec-head {
       display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;
       margin: 36px 0 16px;
@@ -149,25 +226,99 @@
       </p>
       <div class="kpi-grid">
         <div class="kpi">
-          <div class="kpi-label">v3-F 大马女声 · P0+P1 全过</div>
-          <div class="kpi-val good">66/66 (100.0%)</div>
-          <div class="kpi-sub">ZEEKR 34/34 · 非 ZEEKR 32/32</div>
+          <div class="kpi-label">v3-M 大马男声 · P0 / P1 / P2（VV 人评）</div>
+          <div class="kpi-val good">95% / 95% / 91%</div>
+          <div class="kpi-sub">对比 1215：P0 +18pp · P2 +70pp</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">v3-M 大马男声 · P0 准确度</div>
-          <div class="kpi-val good">65/66 (98.5%)</div>
-          <div class="kpi-sub">ZEEKR 34/34 (100%) · P1 66/66</div>
+          <div class="kpi-label">v3-F 大马女声 · P0 / P1 / P2（VV 人评）</div>
+          <div class="kpi-val good">91% / 88% / 83%</div>
+          <div class="kpi-sub">对比 1215：P0 +15pp · P2 +56pp</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">连贯流畅度（无卡顿停顿）</div>
-          <div class="kpi-val good">100%</div>
-          <div class="kpi-sub">双音色 132/132 无逐词生硬断句</div>
+          <div class="kpi-label">停顿卡顿报错（VV 复核）</div>
+          <div class="kpi-val good">13/6 → 0/0</div>
+          <div class="kpi-sub">男 13→0 · 女 6→0，连贯度显著改善</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">历史人工报错项修复率</div>
-          <div class="kpi-val good">100%</div>
-          <div class="kpi-sub">原版 P0 报错项（女 16 / 男 15）全部修通</div>
+          <div class="kpi-label">负向口音吐槽（VV 复核）</div>
+          <div class="kpi-val good">22/20 → 3/2</div>
+          <div class="kpi-sub">男 22→3（另 1 条正向）· 女 20→2</div>
         </div>
+      </div>
+
+      <div class="eval-box" aria-label="运营 VV 人工评测对比表">
+        <div class="eval-head">
+          <h2>评测结果对比（v3-261215 vs v3-261218）</h2>
+          <span class="src-badge">数据来源：运营 VV 人工评测</span>
+        </div>
+        <div class="table-wrap">
+          <table class="eval-tbl">
+            <thead>
+              <tr>
+                <th>【马来中文】测试版本</th>
+                <th>样本数</th>
+                <th>P0 合格率<br>（考虑车名读音错误）</th>
+                <th>P1 合格率<br>（考虑 P0+普通词读音错误）</th>
+                <th>P2 合格率<br>（考虑 P0+P1+语音语调韵律问题）</th>
+                <th>P3 打分</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>v3-261215 男声</td>
+                <td>66</td>
+                <td>77%</td>
+                <td>70%</td>
+                <td>21%</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>v3-261215 女声</td>
+                <td>66</td>
+                <td>76%</td>
+                <td>67%</td>
+                <td>27%</td>
+                <td>—</td>
+              </tr>
+              <tr class="row-new">
+                <td>v3-261218 男声</td>
+                <td>66</td>
+                <td><strong>95%</strong><span class="delta">+18pp</span></td>
+                <td><strong>95%</strong><span class="delta">+25pp</span></td>
+                <td><strong>91%</strong><span class="delta">+70pp</span></td>
+                <td>—</td>
+              </tr>
+              <tr class="row-new">
+                <td>v3-261218 女声</td>
+                <td>66</td>
+                <td><strong>91%</strong><span class="delta">+15pp</span></td>
+                <td><strong>88%</strong><span class="delta">+21pp</span></td>
+                <td><strong>83%</strong><span class="delta">+56pp</span></td>
+                <td>—</td>
+              </tr>
+              <tr class="row-pending">
+                <td>11labs</td>
+                <td>—</td>
+                <td>待评测</td>
+                <td>待评测</td>
+                <td>待评测</td>
+                <td>—</td>
+              </tr>
+              <tr class="row-pending">
+                <td>VoxCPM2</td>
+                <td>—</td>
+                <td>待评测</td>
+                <td>待评测</td>
+                <td>待评测</td>
+                <td>—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="eval-note">
+          <strong>数据来源说明：</strong>以上指标全部来自<strong>运营 VV 人工评测</strong>（66 条同口径累计合格率：P0 仅计车名读音错误，P1 = P0 + 普通词均无错，P2 = P0 + P1 + 语音语调韵律均无错）。其中 <code>v3-261218 男声</code> P2 含 1 条正向「有一点马来西亚华语腔调」备注（严格扣除后为 <code>59/66 = 89%</code>），P3 均为 0 错误。注：初版页面展示的 100.0% / 98.5% 为内部机评初筛结果，现已统一校准为运营 VV 人工终评口径。
+        </p>
       </div>
     </header>
 
